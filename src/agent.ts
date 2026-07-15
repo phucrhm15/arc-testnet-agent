@@ -25,7 +25,14 @@ function parseBridgeChain(name: string): BridgeChain {
   return value;
 }
 
+let quiet = false;
+
+export function setAgentQuiet(value: boolean) {
+  quiet = value;
+}
+
 function print(label: string, value: unknown) {
+  if (quiet) return;
   console.log(label);
   console.log(inspect(value, { depth: null, colors: true, compact: false }));
 }
@@ -122,24 +129,51 @@ export class ArcAgent {
     };
   }
 
-  async send(to: string, amount: string, token = "USDC") {
+  private buildSendParams(to: string, amount: string, token = "USDC") {
     if (!isAddress(to)) throw new Error(`Invalid recipient address: ${to}`);
     const amountNum = Number(amount);
     if (!Number.isFinite(amountNum) || amountNum <= 0) {
-      throw new Error("Amount must be a positive number string, e.g. \"1.00\"");
+      throw new Error('Amount must be a positive number string, e.g. "1.00"');
     }
-
     const adapter = this.adapter();
-    const sendParams = {
+    return {
       from: { adapter, chain: APP_KIT_CHAIN },
       to: to as Address,
       amount,
       token: token.toUpperCase(),
-      ...(this.config.kitKey
-        ? { config: { kitKey: this.config.kitKey } }
-        : {}),
+      ...(this.config.kitKey ? { config: { kitKey: this.config.kitKey } } : {}),
     };
+  }
 
+  private buildSwapParams(
+    tokenIn: string,
+    tokenOut: string,
+    amountIn: string,
+    slippageBps = 300,
+  ) {
+    const kitKey = requireKitKey(this.config);
+    const amountNum = Number(amountIn);
+    if (!Number.isFinite(amountNum) || amountNum <= 0) {
+      throw new Error('amountIn must be a positive number string, e.g. "1.00"');
+    }
+    const adapter = this.adapter();
+    return {
+      from: { adapter, chain: APP_KIT_CHAIN },
+      tokenIn: tokenIn.toUpperCase(),
+      tokenOut: tokenOut.toUpperCase(),
+      amountIn,
+      config: { kitKey, slippageBps },
+    };
+  }
+
+  async previewSend(to: string, amount: string, token = "USDC") {
+    const sendParams = this.buildSendParams(to, amount, token);
+    const estimate = await this.kit.estimateSend(sendParams);
+    return { to, amount, token: token.toUpperCase(), estimate };
+  }
+
+  async send(to: string, amount: string, token = "USDC") {
+    const sendParams = this.buildSendParams(to, amount, token);
     const estimate = await this.kit.estimateSend(sendParams);
     print("estimateSend", estimate);
     const result = await this.kit.send(sendParams);
@@ -147,25 +181,24 @@ export class ArcAgent {
     return { estimate, result };
   }
 
-  async swap(tokenIn: string, tokenOut: string, amountIn: string, slippageBps = 300) {
-    const kitKey = requireKitKey(this.config);
-    const amountNum = Number(amountIn);
-    if (!Number.isFinite(amountNum) || amountNum <= 0) {
-      throw new Error("amountIn must be a positive number string, e.g. \"1.00\"");
-    }
-
-    const adapter = this.adapter();
-    const swapParams = {
-      from: { adapter, chain: APP_KIT_CHAIN },
+  async previewSwap(
+    tokenIn: string,
+    tokenOut: string,
+    amountIn: string,
+    slippageBps = 300,
+  ) {
+    const swapParams = this.buildSwapParams(tokenIn, tokenOut, amountIn, slippageBps);
+    const estimate = await this.kit.estimateSwap(swapParams);
+    return {
       tokenIn: tokenIn.toUpperCase(),
       tokenOut: tokenOut.toUpperCase(),
       amountIn,
-      config: {
-        kitKey,
-        slippageBps,
-      },
+      estimate,
     };
+  }
 
+  async swap(tokenIn: string, tokenOut: string, amountIn: string, slippageBps = 300) {
+    const swapParams = this.buildSwapParams(tokenIn, tokenOut, amountIn, slippageBps);
     const estimate = await this.kit.estimateSwap(swapParams);
     print("estimateSwap", estimate);
     const result = await this.kit.swap(swapParams);

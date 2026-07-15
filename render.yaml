@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: arc-testnet-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: PRIVATE_KEY
+        sync: false
+      - key: KIT_KEY
+        sync: false
+      - key: CHAT_ACCESS_TOKEN
+        generateValue: true
+      - key: ARC_RPC_URL
+        value: https://rpc.testnet.arc.network
+      - key: DEFAULT_BRIDGE_TO
+        value: Base_Sepolia
+      - key: NODE_ENV
+        value: production

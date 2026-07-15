@@ -27,13 +27,48 @@ Fund Arc Testnet USDC: https://faucet.circle.com
 ## Commands
 
 ```bash
-npm start -- balance
-npm start -- address
-npm start -- receive [--watch]
-npm start -- send <to> <amount> [token]
-npm start -- swap USDC EURC 1.00
-npm start -- bridge 1.00 Base_Sepolia
+npm run cli -- balance
+npm run cli -- address
+npm run cli -- receive [--watch]
+npm run cli -- send <to> <amount> [token]
+npm run cli -- swap USDC EURC 1.00
+npm run cli -- bridge 1.00 Base_Sepolia
 ```
+
+## Chat UI
+
+Free local chat (no LLM API key) — Vietnamese / English intent parser:
+
+```bash
+npm install
+npm --prefix web install
+npm run chat
+```
+
+Open http://localhost:8787
+
+Dev (API + Vite HMR in two terminals):
+
+```bash
+npm run dev:server
+npm run dev:web
+```
+
+Then open http://localhost:5173
+
+## Deploy (public site)
+
+One-click Render (Docker):
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/phucrhm15/arc-testnet-agent)
+
+Set secrets in the Render dashboard:
+
+- `PRIVATE_KEY`
+- `KIT_KEY` (format `KIT_KEY:<id>:<secret>`)
+- `CHAT_ACCESS_TOKEN` (share only with people allowed to use the agent)
+
+Repo: https://github.com/phucrhm15/arc-testnet-agent
 
 ## Notes
 

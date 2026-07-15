@@ -5,10 +5,16 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "tsx --env-file=.env src/index.ts",
+    "start": "tsx src/server.ts",
     "agent": "tsx --env-file=.env src/index.ts",
+    "cli": "tsx --env-file=.env src/index.ts",
     "balance": "tsx --env-file=.env src/index.ts balance",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev:server": "tsx --env-file=.env src/server.ts",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build",
+    "chat": "npm run build:web && tsx --env-file=.env src/server.ts",
+    "dev": "tsx --env-file=.env src/server.ts"
   },
   "engines": {
     "node": ">=22"
@@ -21,6 +27,6 @@
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
-    "typescript": "^7.0.2"
+    "typescript": "^5.9.3"
   }
 }
